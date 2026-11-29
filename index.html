@@ -1,0 +1,150 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Iris Flower Analysis</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f4f8;
+            margin: 0;
+            padding: 30px;
+            color: #222;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        h1 { color: #315c91; }
+
+        .cards {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .card {
+            background: #e9f1fb;
+            padding: 20px;
+            border-radius: 10px;
+            flex: 1;
+            min-width: 150px;
+        }
+
+        .number {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th { background: #315c91; color: white; }
+
+        .message { margin-top: 20px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Iris Flower Analysis Dashboard</h1>
+    <p>Explore the Iris flower dataset and its three species.</p>
+
+    <div class="cards">
+        <div class="card">
+            Total Flowers
+            <div class="number" id="total">Loading...</div>
+        </div>
+        <div class="card">
+            Number of Species
+            <div class="number" id="species">Loading...</div>
+        </div>
+    </div>
+
+    <h2>Flower Species Summary</h2>
+    <div id="summary" class="message">Loading dataset...</div>
+
+    <h2>Dataset Preview</h2>
+    <div id="table"></div>
+</div>
+
+<script>
+async function loadDataset() {
+    try {
+        const response = await fetch("./iris.csv");
+
+        if (!response.ok) {
+            throw new Error("Could not load iris.csv");
+        }
+
+        const csv = await response.text();
+        const lines = csv.trim().split(/\r?\n/);
+        const headers = lines[0].split(",");
+
+        const rows = lines.slice(1).map(line => line.split(","));
+
+        const speciesIndex = headers.indexOf("species");
+        const counts = {};
+
+        rows.forEach(row => {
+            const species = row[speciesIndex];
+            counts[species] = (counts[species] || 0) + 1;
+        });
+
+        document.getElementById("total").textContent = rows.length;
+        document.getElementById("species").textContent =
+            Object.keys(counts).length;
+
+        document.getElementById("summary").innerHTML =
+            Object.entries(counts).map(([name, count]) =>
+                `<p><strong>${name}</strong>: ${count} flowers</p>`
+            ).join("");
+
+        let tableHTML = "<table><tr>";
+
+        headers.forEach(header => {
+            tableHTML += `<th>${header}</th>`;
+        });
+
+        tableHTML += "</tr>";
+
+        rows.slice(0, 10).forEach(row => {
+            tableHTML += "<tr>";
+            row.forEach(value => {
+                tableHTML += `<td>${value}</td>`;
+            });
+            tableHTML += "</tr>";
+        });
+
+        tableHTML += "</table>";
+
+        document.getElementById("table").innerHTML = tableHTML;
+
+    } catch (error) {
+        document.getElementById("summary").textContent = error.message;
+        document.getElementById("total").textContent = "Error";
+        document.getElementById("species").textContent = "Error";
+    }
+}
+
+loadDataset();
+</script>
+
+</body>
+</html>
